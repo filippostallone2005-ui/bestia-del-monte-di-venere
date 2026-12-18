@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Bestia del Monte di Venere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --panno:#16463b; --panno-2:#0e312a; --carta:#f6eedb; --inchiostro:#2a1c12;
+  --oro:#d9a441; --oro-s:#9c6f10; --rosso:#b3262e; --rosso-c:#ff9a8f; --blu:#27508f; --verde:#3c7a2c;
+  --linea:rgba(246,238,219,.2);
+  --display:'Alfa Slab One', Georgia, 'Times New Roman', serif;
+  --corpo:'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 20%, var(--panno) 0%, var(--panno-2) 80%) fixed;color:var(--carta);font-family:var(--corpo);font-size:16px;line-height:1.45}
+#app{max-width:880px;margin:0 auto;padding:16px 14px 48px}
+h1,h2{font-family:var(--display);font-weight:400;margin:0}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.mute{opacity:.75}
+
+/* home */
+.home{max-width:420px;margin:8vh auto 0}
+.home h1{font-size:clamp(34px,9vw,54px);line-height:1.1;color:var(--oro)}
+.home p{margin:10px 0 24px}
+.campo{display:block;margin-bottom:14px}
+.campo span{display:block;font-weight:800;margin-bottom:4px}
+input{width:100%;padding:12px 14px;border-radius:8px;border:2px solid var(--linea);background:rgba(0,0,0,.25);color:var(--carta);font:inherit;font-size:18px}
+input.codice{text-transform:uppercase;letter-spacing:.2em}
+.btn{background:var(--oro);color:var(--inchiostro);border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer;min-height:44px}
+.btn:hover{background:#e6b556}
+.btn.sec{background:transparent;color:var(--carta);border:2px solid var(--linea)}
+.btn.sec:hover{border-color:var(--oro)}
+.btn.rosso{background:var(--rosso);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.doppio{display:flex;gap:10px;flex-wrap:wrap}
+.sep{margin:22px 0 14px;opacity:.7}
+
+/* testata */
+.testata{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.testata h1{font-size:clamp(20px,5vw,28px);line-height:1.15;color:var(--oro)}
+.codice-tav{font-weight:800;letter-spacing:.18em;background:rgba(0,0,0,.28);padding:6px 12px;border-radius:8px}
+
+/* giocatori */
+.giocatori{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.g{flex:1 1 130px;min-width:120px;border:2px solid var(--linea);border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.2)}
+.g.turno{border-color:var(--oro);background:rgba(217,164,65,.14)}
+.g.fuori{opacity:.5}
+.g .nome{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g .saldo{font-family:var(--display);font-size:18px}
+.neg{color:var(--rosso-c)} .pos{color:#a8e08f}
+.g .tag{font-size:14px;opacity:.85}
+
+/* tavolo */
+.tavolo{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center;justify-content:center;padding:18px 8px;margin-bottom:12px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.piatto{width:130px;height:130px;border-radius:50%;background:var(--oro);color:var(--inchiostro);display:flex;flex-direction:column;align-items:center;justify-content:center;border:6px double var(--oro-s);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.piatto small{font-weight:800}
+.piatto b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+.briscola{text-align:center}
+.briscola .et{font-size:14px;margin-top:4px}
+.giocate{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:100px}
+.giocata{text-align:center;font-size:14px}
+.giocata .chi{margin-top:3px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.giocata.vince .chi{color:var(--oro);font-weight:800}
+.ultima{opacity:.8}
+
+/* carte */
+.card{--w:68px;width:var(--w);height:calc(var(--w)*1.5);border-radius:7px;background:var(--carta);color:var(--seme);border:1.5px solid #cdbf9c;position:relative;display:inline-block;box-shadow:0 2px 0 rgba(0,0,0,.3);font-family:var(--display);padding:0;flex:none}
+.card .r{position:absolute;font-size:calc(var(--w)*.24);line-height:1}
+.card .tl{top:calc(var(--w)*.07);left:calc(var(--w)*.09)}
+.card .br{bottom:calc(var(--w)*.07);right:calc(var(--w)*.09);transform:rotate(180deg)}
+.card .pip{position:absolute;inset:calc(var(--w)*.3) calc(var(--w)*.16)}
+.card .pip svg{width:100%;height:100%;display:block}
+.card.sm{--w:56px} .card.xs{--w:46px}
+.card.back{background:repeating-linear-gradient(45deg,#7b2a2a 0 6px,#5e1f1f 6px 12px);border-color:var(--oro)}
+.card.colpa{outline:3px solid var(--rosso);outline-offset:2px}
+.mano{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px 0}
+.mano .card{--w:min(88px,26vw);cursor:default;transition:transform .12s}
+.mano.mio-turno .card{cursor:pointer}
+.mano.mio-turno .card:hover{transform:translateY(-8px)}
+.mano.spenta .card{opacity:.5}
+
+/* stato e azioni */
+.stato{text-align:center;font-weight:800;font-size:18px;margin:6px 0 10px;min-height:1.6em}
+.azioni{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.esito{border-left:6px solid var(--oro);background:rgba(0,0,0,.28);border-radius:0 10px 10px 0;padding:14px 16px;margin:14px 0}
+.esito.errore{border-left-color:var(--rosso)}
+.esito h2{font-size:24px;margin-bottom:6px}
+.esito p{margin:6px 0}
+.riga{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.saldi{list-style:none;padding:0;margin:10px 0}
+.saldi li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--linea)}
+.lobby-box{text-align:center;padding:14px 0}
+.link-inv{display:inline-block;background:rgba(0,0,0,.28);padding:8px 12px;border-radius:8px;word-break:break-all;margin:8px 0}
+details{margin-top:22px;opacity:.9}
+summary{cursor:pointer;font-weight:800}
+.log{margin:8px 0 0;padding-left:18px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--rosso);color:#fff;padding:10px 16px;border-radius:8px;font-weight:800;max-width:90vw;z-index:10}
+@media (prefers-reduced-motion:reduce){.mano .card{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $app = document.getElementById('app');
+const socket = io();
+let S = null;
+let toastTimer = null;
+
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euro = c => (c/100).toFixed(2).replace('.',',') + ' €';
+const RANK_NAMES = {1:'Asso',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'Fante',9:'Cavallo',10:'Re'};
+const RANK_LABEL = {1:'A',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'F',9:'C',10:'R'};
+const cardName = c => RANK_NAMES[c.r] + ' di ' + c.s;
+const cid = c => c.s + '-' + c.r;
+const SUIT_COLOR = {spade:'var(--blu)', coppe:'var(--rosso)', denari:'var(--oro-s)', bastoni:'var(--verde)'};
+const SUIT_SVG = {
+  denari:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#f6eedb" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="#f6eedb"/></svg>',
+  coppe:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.5 3h15c0 7-3.2 10.5-6.5 10.9V18h4.5v3h-11v-3H11v-4.1C7.7 13.5 4.5 10 4.5 3z"/></svg>',
+  spade:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.2l2.2 12.3H9.8z"/><rect x="5.5" y="13.5" width="13" height="2.6" rx="1.3" fill="currentColor"/><rect x="10.8" y="16" width="2.4" height="5" fill="currentColor"/><circle cx="12" cy="21.6" r="1.6" fill="currentColor"/></svg>',
+  bastoni:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(30 12 12)"><rect x="9.2" y="1.5" width="5.6" height="21" rx="2.8" fill="currentColor"/><circle cx="12" cy="7" r="1" fill="#f6eedb"/><circle cx="12" cy="13" r="1" fill="#f6eedb"/><circle cx="12" cy="18" r="1" fill="#f6eedb"/></g></svg>'
+};
+
+function cardEl(c, o){
+  o = o || {};
+  const tag = o.tag || 'div';
+  const extra = tag === 'button' ? ' type="button"' : '';
+  const lab = RANK_LABEL[c.r];
+  return `<${tag}${extra} class="card ${o.cls||''}" style="--seme:${SUIT_COLOR[c.s]}" ${o.attrs||''} aria-label="${esc(cardName(c))}"><span class="r tl">${lab}</span><span class="pip">${SUIT_SVG[c.s]}</span><span class="r br">${lab}</span></${tag}>`;
+}
+const backEl = cls => `<div class="card back ${cls||''}" aria-label="Carta coperta"></div>`;
+
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(n => n.remove());
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role','alert'); t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 4000);
+}
+
+socket.on('connect', () => {
+  const token = store.get('bestia_token'), code = store.get('bestia_code');
+  if (token && code) {
+    socket.emit('join', {code, token}, res => {
+      if (!res || !res.ok) { store.del('bestia_token'); store.del('bestia_code'); S = null; renderHome(); }
+    });
+  } else if (!S) renderHome();
+});
+socket.on('state', s => { S = s; render(); });
+socket.on('err', toast);
+
+function renderHome(){
+  const params = new URLSearchParams(location.search);
+  const code = (params.get('stanza') || '').toUpperCase();
+  $app.innerHTML = `
+  <div class="home">
+    <h1>La Bestia del Monte di Venere</h1>
+    <p>Il gioco di carte napoletane da fare con gli amici. Apri un tavolo e manda il codice, oppure entra in quello di qualcuno.</p>
+    <label class="campo"><span>Il tuo nome</span><input id="nome" maxlength="16" autocomplete="nickname" value="${esc(store.get('bestia_nome')||'')}"></label>
+    <div class="doppio"><button class="btn" data-act="crea">Apri un tavolo</button></div>
+    <p class="sep">oppure entra con il codice</p>
+    <label class="campo"><span>Codice del tavolo</span><input id="codice" class="codice" maxlength="4" value="${esc(code)}"></label>
+    <div class="doppio"><button class="btn sec" data-act="entra">Entra al tavolo</button></div>
+  </div>`;
+}
+
+function joined(res, nome){
+  if (!res.ok) return toast(res.error);
+  store.set('bestia_token', res.token); store.set('bestia_code', res.code); store.set('bestia_nome', nome);
+}
+
+$app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'crea') { const nome = document.getElementById('nome').value; socket.emit('create', {name:nome}, r => joined(r, nome)); }
+  else if (a === 'entra') { const nome = document.getElementById('nome').value; const code = document.getElementById('codice').value; socket.emit('join', {code, name:nome}, r => joined(r, nome)); }
+  else if (a === 'start') socket.emit('start');
+  else if (a === 'mode') socket.emit('mode', {mode:b.dataset.mode});
+  else if (a === 'decide') socket.emit('decide', {enter:b.dataset.enter === '1'});
+  else if (a === 'play') socket.emit('play', {cardId:b.dataset.card});
+  else if (a === 'dottore') socket.emit('dottore', {send:b.dataset.send === '1'});
+  else if (a === 'next') socket.emit('next');
+  else if (a === 'abort') { if (confirm('Interrompere la mano? Nessuno vince e nessuno paga.')) socket.emit('abort'); }
+  else if (a === 'copia') {
+    const link = location.origin + '/?stanza=' + S.code;
+    (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copiato.'), () => toast('Copia il link dalla pagina.'));
+  }
+});
+
+function chip(p){
+  const tags = [];
+  if (p.isDealer) tags.push('Cartaro');
+  if (p.isDottore) tags.push('Dottore');
+  else if (p.decision === true) tags.push('Dentro');
+  else if (p.decision === false) tags.push('Passa');
+  if (p.won !== null && S.phase !== 'deciding') tags.push('Mani: ' + p.won);
+  if (!p.online) tags.push('Non connesso');
+  const turno = p.id === S.turnId || p.id === S.deciderId || (S.phase === 'mode' && p.isDealer);
+  const fuori = p.decision === false && !p.isDottore && S.phase !== 'deciding';
+  return `<div class="g ${turno?'turno':''} ${fuori?'fuori':''}">
+    <div class="nome">${esc(p.name)}${p.id===S.me?' (tu)':''}</div>
+    <div class="saldo ${p.balance<0?'neg':''}">${euro(p.balance)}</div>
+    <div class="tag">${tags.length ? esc(tags.join(', ')) : '&nbsp;'}</div>
+  </div>`;
+}
+
+function tableHTML(byId){
+  const modo = S.mode === 'buio' ? 'Briscola al buio' : S.mode === 'normale' ? 'Briscola normale' : '';
+  let bris = '';
+  if (S.briscola) bris = `<div class="briscola">${cardEl(S.briscola,{cls:'sm'})}<div class="et">Briscola: ${esc(S.briscola.s)}</div></div>`;
+  else if (S.briscolaHidden) bris = `<div class="briscola">${backEl('sm')}<div class="et">Briscola al buio</div></div>`;
+  let giocate = '';
+  if (S.table.length) {
+    giocate = S.table.map(t => `<div class="giocata">${cardEl(t.card,{cls:'sm'})}<div class="chi">${esc(byId[t.id].name)}</div></div>`).join('');
+  } else if (S.lastTrick) {
+    giocate = S.lastTrick.plays.map(t => `<div class="giocata ultima ${t.id===S.lastTrick.winnerId?'vince':''}">${cardEl(t.card,{cls:'sm'})}<div class="chi">${esc(byId[t.id].name)}</div></div>`).join('');
+    giocate += `<div class="mute" style="flex-basis:100%;text-align:center;font-size:14px">Ultima mano: la prende ${esc(byId[S.lastTrick.winnerId].name)}</div>`;
+  }
+  return `<div class="tavolo">
+    <div class="piatto"><small>Piatto</small><b>${euro(S.pot)}</b></div>
+    ${bris}
+    <div class="giocate">${giocate}</div>
+  </div>${modo ? `<div class="mute" style="text-align:center;margin:-4px 0 8px;font-size:14px">${modo}${S.trickNo && S.phase==='playing' ? `, mano ${S.trickNo} di 3` : ''}</div>` : ''}`;
+}
+
+function render(){
+  if (!S) return renderHome();
+  const byId = Object.fromEntries(S.players.map(p => [p.id, p]));
+  const me = byId[S.me];
+  const isHost = S.hostId === S.me;
+  let stato = '', azioni = '';
+
+  if (S.phase === 'lobby') {
+    const link = location.origin + '/?stanza=' + S.code;
+    $app.innerHTML = `
+      <div class="testata"><h1>La Bestia del Monte di Venere</h1><span class="codice-tav" aria-label="Codice del tavolo">${S.code}</span></div>
+      <div class="giocatori">${S.players.map(chip).join('')}</div>
+      <div class="lobby-box">
+        <p>Manda questo link agli amici: ognuno entra con il proprio telefono o computer.</p>
+        <div class="link-inv">${esc(link)}</div>
+        <div class="azioni"><button class="btn sec" data-act="copia">Copia il link</button></div>
+        <p class="mute">Servono da 3 a 6 giocatori. Ognuno parte con ${euro(1000)}.</p>
+        ${isHost
+          ? `<div class="azioni"><button class="btn" data-act="start" ${S.players.length<3?'disabled':''}>Inizia la partita</button></div>`
+          : `<p class="stato">Aspetta che ${esc(byId[S.hostId].name)} inizi la partita.</p>`}
+      </div>`;
+    return;
+  }
+
+  if (S.phase === 'mode') {
+    const d = byId[S.dealerId];
+    if (d.id === S.me) {
+      stato = 'Sei il cartaro: come si gioca questa mano?';
+      azioni = `<button class="btn" data-act="mode" data-mode="normale">Briscola normale</button><button class="btn sec" data-act="mode" data-mode="buio">Briscola al buio</button>`;
+    } else stato = `${esc(d.name)} è il cartaro e sceglie la modalità.`;
+  } else if (S.phase === 'deciding') {
+    if (S.deciderId === S.me) {
+      stato = S.briscolaHidden ? 'Entri senza conoscere la briscola?' : 'Entri in questa mano?';
+      azioni = `<button class="btn" data-act="decide" data-enter="1">Entro</button><button class="btn sec" data-act="decide" data-enter="0">Passo</button>`;
+    } else stato = `Decide ${esc(byId[S.deciderId].name)}.`;
+  } else if (S.phase === 'playing') {
+    if (!S.inPlay) stato = 'Hai passato: guardi la mano.';
+    else if (S.turnId === S.me) stato = 'Tocca a te: scegli una carta.';
+    else stato = `Tocca a ${esc(byId[S.turnId].name)}.`;
+  } else if (S.phase === 'dottore_choice') {
+    const dc = S.dottoreChoice;
+    if (dc.dottoreId === S.me) {
+      stato = `Hai vinto tutte e tre le mani. Mandi in bestia ${esc(byId[dc.targetId].name)}?`;
+      azioni = `<button class="btn rosso" data-act="dottore" data-send="1">Manda in bestia</button><button class="btn sec" data-act="dottore" data-send="0">Lascia stare</button>`;
+    } else stato = `${esc(byId[dc.dottoreId].name)} ha vinto tutte le mani e sta decidendo se mandare in bestia ${esc(byId[dc.targetId].name)}.`;
+  }
+
+  const mioTurno = S.phase === 'playing' && S.turnId === S.me;
+  const mano = S.myHand.length
+    ? `<div class="mano ${mioTurno?'mio-turno':''} ${S.inPlay?'':'spenta'}" aria-label="Le tue carte">${S.myHand.map(c => mioTurno
+        ? cardEl(c,{tag:'button',attrs:`data-act="play" data-card="${cid(c)}"`})
+        : cardEl(c)).join('')}</div>` : '';
+
+  const r = S.result;
+  let esito = '';
+  if (r) {
+    esito = `<section class="esito ${r.type==='errore'?'errore':''}"><h2>${esc(r.title)}</h2><p>${esc(r.detail)}</p>`;
+    if (r.revealed) esito += `<p class="mute">Le carte di ${esc(r.revealed.name)}:</p><div class="riga">${r.revealed.cards.map(c => cardEl(c,{cls:'sm'+(cid(c)===r.revealed.played?' colpa':'')})).join('')}</div>`;
+    if (r.deltas && r.deltas.length) esito += `<ul class="saldi">${r.deltas.map(d => `<li><span>${esc(d.name)}${d.tricks!=null?': '+d.tricks+(d.tricks===1?' mano':' mani'):''}</span><b class="${d.delta<0?'neg':d.delta>0?'pos':''}">${d.delta>0?'+':''}${euro(d.delta)}</b></li>`).join('')}</ul>`;
+    if (r.extra) esito += `<p>${esc(r.extra)}</p>`;
+    esito += `<div class="azioni"><button class="btn" data-act="next">Prossima mano</button></div></section>`;
+  }
+
+  const abort = isHost && ['mode','deciding','playing','dottore_choice'].includes(S.phase)
+    ? `<div class="azioni"><button class="btn sec" data-act="abort">Interrompi la mano</button></div>` : '';
+
+  $app.innerHTML = `
+    <div class="testata"><h1>La Bestia del Monte di Venere</h1><span class="codice-tav" aria-label="Codice del tavolo">${S.code}</span></div>
+    <div class="giocatori">${S.players.map(chip).join('')}</div>
+    ${tableHTML(byId)}
+    ${esito}
+    <div class="stato" role="status" aria-live="polite">${stato}</div>
+    <div class="azioni">${azioni}</div>
+    ${mano}
+    ${abort}
+    <details><summary>Cronologia</summary><ol class="log">${S.log.slice().reverse().map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
+}
+
+renderHome();
+</script>
+</body>
+</html>
